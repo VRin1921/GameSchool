@@ -1,0 +1,765 @@
+﻿Миша, [28.11.2025 9:38]
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Перемена: Миссия</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #8e44ad, #27ae60);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #gameContainer {
+            width: 900px;
+            height: 700px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 30px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #9b59b6, #2ecc71);
+        }
+
+        .active {
+            display: flex;
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 40px;
+            text-align: center;
+            font-size: 42px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        button {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            margin: 12px;
+            border-radius: 30px;
+            font-size: 20px;
+            cursor: pointer;
+            min-width: 220px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+            button:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 25px rgba(0,0,0,0.3);
+                background: linear-gradient(135deg, #8e44ad, #9b59b6);
+            }
+
+        #gameCanvas {
+            width: 100%;
+            height: 450px;
+            background: linear-gradient(160deg, #34495e, #2c3e50);
+            display: block;
+        }
+
+        #gameUI {
+            width: 100%;
+            height: 250px;
+            padding: 20px;
+            background: linear-gradient(135deg, #ecf0f1, #bdc3c7);
+            border-top: 4px solid #9b59b6;
+        }
+
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #2c3e50;
+            background: white;
+            padding: 12px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .quiz-question {
+            font-size: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .quiz-answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+            .quiz-answers button {
+                min-width: auto;
+                padding: 15px;
+                font-size: 16px;
+                background: linear-gradient(135deg, #27ae60, #2ecc71);
+            }
+
+                .quiz-answers button:hover {
+                    background: linear-gradient(135deg, #2ecc71, #27ae60);
+                }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 15px;
+        }
+
+            .controls button {
+                min-width: 100px;
+                padding: 12px 20px;
+                font-size: 16px;
+                background: linear-gradient(135deg, #3498db, #2980b9);
+            }
+
+                .controls button:hover {
+                    background: linear-gradient(135deg, #2980b9, #3498db);
+                }
+
+        .score-display {
+            position: absolute;
+            Миша, [28.11.2025 9:38] top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.95);
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 18px;
+            color: #2c3e50;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border: 3px solid #9b59b6;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #bdc3c7;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            transition: width 0.3s ease;
+        }
+
+        .question-counter {
+            text-align: center;
+            color: #7f8c8d;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="menuScreen" class="screen active">
+            <h1>🎒 Перемена: Миссия</h1>
+            <button onclick="startGame()">Начать игру</button>
+            <button onclick="showRating()">Рейтинг</button>
+        </div>
+
+        <div id="gameScreen" class="screen">
+            <div class="score-display">⭐ Очки: <span id="scoreValue">0</span> | 📅 День: <span id="dayValue">1</span></div>
+            <canvas id="gameCanvas" width="900" height="450"></canvas>
+            <div id="gameUI">
+                <div class="timer" id="timer">⏰ Урок: 02:00</div>
+                <div class="question-counter" id="questionCounter"></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div id="phaseContent"></div>
+                <div class="controls" id="controls" style="display: none;">
+                    <button onclick="moveLeft()">← Влево</button>
+                    <button onclick="moveRight()">Вправо →</button>
+                    <button onclick="enterRoom()">🚪 Войти в дверь</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="ratingScreen" class="screen">
+            <h1>🏆 Рейтинг игроков</h1>
+            <div id="ratingList"></div>
+            <button onclick="showMenu()">В меню</button>
+        </div>
+    </div>
+
+    <script>
+        // Конфигурация игры
+        const config = {
+            day: 1,
+            score: 0,
+            currentLesson: 0,
+            currentPhase: 'lesson',
+            playerPosition: 450,
+            lessonGrade: 0,
+            playerVisible: true,
+            currentQuestion: 0,
+            totalQuestions: 3
+        };
+
+        // Расписание
+        const schedule = [
+            { subject: "Алгебра", room: "301", duration: 2 },
+            { subject: "Русский язык", room: "205", duration: 2 },
+            { subject: "География", room: "104", duration: 2 },
+            { subject: "Литература", room: "208", duration: 2 }
+        ];
+
+        // Вопросы для викторин (по 3 на каждый предмет)
+        const quizQuestions = {
+            "Алгебра": [
+                {
+                    question: "Сколько будет 7 × 8?",
+                    answers: ["56", "54", "64", "48"],
+                    correct: 0
+                },
+                {
+                    question: "Решите: 15 ÷ 3 + 4 × 2",
+                    answers: ["13", "11", "15", "9"],
+                    correct: 0
+                },
+                {
+                    question: "Найдите корень: 3x - 7 = 14",
+                    answers: ["x = 7", "x = 8", "x = 6", "x = 9"],
+                    correct: 0
+                }
+            ],
+            "Русский язык": [
+                {
+                    question: "Выберите правильное написание:",
+
+Миша, [28.11.2025 9:38]
+answers: ["ПрИвет", "ПрЕвет", "ПрИвит", "ПрЕвит"],
+                    correct: 0
+                },
+                {
+                    question: "В каком слове пишется 'и'?",
+                    answers: ["пр..красный", "пр..мер", "пр..ступник", "пр..бывать"],
+                    correct: 2
+                },
+                {
+                    question: "Укажите верное ударение:",
+                    answers: ["звОнит", "звонИт", "звонИть", "звОнить"],
+                    correct: 1
+                }
+            ],
+            "География": [
+                {
+                    question: "Столица Бразилии?",
+                    answers: ["Бразилиа", "Рио-де-Жанейро", "Сан-Паулу", "Бразилия"],
+                    correct: 0
+                },
+                {
+                    question: "Самая длинная река в мире?",
+                    answers: ["Нил", "Амазонка", "Янцзы", "Миссисипи"],
+                    correct: 1
+                },
+                {
+                    question: "Самая высокая гора?",
+                    answers: ["Эверест", "Килиманджаро", "Монблан", "Эльбрус"],
+                    correct: 0
+                }
+            ],
+            "Литература": [
+                {
+                    question: "Кто написал 'Евгений Онегин'?",
+                    answers: ["Пушкин", "Лермонтов", "Толстой", "Достоевский"],
+                    correct: 0
+                },
+                {
+                    question: "Автор 'Горе от ума'?",
+                    answers: ["Грибоедов", "Гоголь", "Чехов", "Тургенев"],
+                    correct: 0
+                },
+                {
+                    question: "Кто написал 'Война и мир'?",
+                    answers: ["Толстой", "Достоевский", "Пушкин", "Лермонтов"],
+                    correct: 0
+                }
+            ]
+        };
+
+        // Игровые переменные
+        let doors = [];
+        let canvas, ctx;
+        let gameInterval;
+        let doorAnimationProgress = 0;
+
+        // Инициализация игры
+        function initGame() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            generateDoors();
+            drawGame();
+        }
+
+        // Генерация дверей
+        function generateDoors() {
+            doors = [];
+            const roomNumbers = ['104', '205', '301', '207', '109', '208'];
+            const doorWidth = 100;
+            const spacing = 50;
+
+            for (let i = 0; i < 6; i++) {
+                doors.push({
+                    x: spacing + i * (doorWidth + spacing),
+                    y: 280,
+                    width: doorWidth,
+                    height: 120,
+                    number: roomNumbers[i],
+                    isTarget: false,
+                    isOpen: false
+                });
+            }
+        }
+
+        // Рендеринг игры
+        function drawGame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Фон с градиентом
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#34495e');
+            gradient.addColorStop(1, '#2c3e50');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Пол
+            ctx.fillStyle = '#7f8c8d';
+            ctx.fillRect(0, 400, canvas.width, 50);
+
+            // Паркетный рисунок на полу
+            ctx.strokeStyle = '#95a5a6';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < canvas.width; i += 60) {
+                ctx.beginPath();
+                ctx.moveTo(i, 425);
+                ctx.lineTo(i + 30, 425);
+                ctx.stroke();
+            }
+
+            // Стены с текстурой
+
+Миша, [28.11.2025 9:38]
+ctx.fillStyle = '#34495e';
+            ctx.fillRect(0, 0, canvas.width, 400);
+
+            // Освещение
+            const lightGradient = ctx.createRadialGradient(
+                config.playerPosition, 200, 50,
+                config.playerPosition, 200, 200
+            );
+            lightGradient.addColorStop(0, 'rgba(155, 89, 182, 0.3)');
+            lightGradient.addColorStop(1, 'rgba(155, 89, 182, 0)');
+            ctx.fillStyle = lightGradient;
+            ctx.fillRect(0, 0, canvas.width, 400);
+
+            // Двери
+            doors.forEach(door => {
+                // Дверная коробка
+                ctx.fillStyle = door.isTarget ? '#27ae60' : '#8e44ad';
+                if (door.isOpen) {
+                    ctx.fillStyle = '#e67e22'; // Открытая дверь
+                }
+                ctx.fillRect(door.x, door.y, door.width, door.height);
+
+                // Детали двери
+                ctx.strokeStyle = door.isTarget ? '#2ecc71' : '#9b59b6';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(door.x, door.y, door.width, door.height);
+
+                // Ручка
+                ctx.fillStyle = '#f1c40f';
+                ctx.beginPath();
+                ctx.arc(door.x + door.width - 20, door.y + door.height/2, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Номер кабинета с тенью
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(door.number, door.x + door.width/2 + 2, door.y + 42);
+
+                ctx.fillStyle = '#ecf0f1';
+                ctx.fillText(door.number, door.x + door.width/2, door.y + 40);
+
+                // Подсветка целевой двери
+                if (door.isTarget && !door.isOpen) {
+                    ctx.strokeStyle = '#f1c40f';
+                    ctx.lineWidth = 4;
+                    ctx.setLineDash([5, 5]);
+                    ctx.strokeRect(door.x - 5, door.y - 5, door.width + 10, door.height + 10);
+                    ctx.setLineDash([]);
+                }
+            });
+
+            // Персонаж (если видим)
+            if (config.playerVisible) {
+                drawPlayer();
+            }
+
+            // Анимация входа в дверь
+            if (doorAnimationProgress > 0) {
+                drawDoorAnimation();
+            }
+        }
+
+        // Рисуем персонажа
+        function drawPlayer() {
+            const x = config.playerPosition;
+            const y = 370;
+
+            // Тень
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + 25, 15, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Тело
+            ctx.fillStyle = '#3498db';
+            ctx.beginPath();
+            ctx.arc(x, y, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Голова
+            ctx.fillStyle = '#ffdbac';
+            ctx.beginPath();
+            ctx.arc(x, y - 25, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Волосы
+            ctx.fillStyle = '#2c3e50';
+            ctx.beginPath();
+            ctx.arc(x, y - 35, 15, 0, Math.PI, false);
+            ctx.fill();
+
+            // Глаза
+            ctx.fillStyle = '#2c3e50';
+            ctx.beginPath();
+            ctx.arc(x - 8, y - 28, 4, 0, Math.PI * 2);
+            ctx.arc(x + 8, y - 28, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Рот
+            ctx.strokeStyle = '#e74c3c';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y - 22, 6, 0, Math.PI, false);
+            ctx.stroke();
+
+            // Рюкзак
+            ctx.fillStyle = '#e74c3c';
+            ctx.fillRect(x + 12, y - 10, 10, 25);
+        }
+
+Миша, [28.11.2025 9:38]
+// Анимация входа в дверь
+        function drawDoorAnimation() {
+            const progress = doorAnimationProgress / 100;
+            const scale = 1 - progress;
+            const alpha = 1 - progress;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(config.playerPosition, 370);
+            ctx.scale(scale, scale);
+            ctx.translate(-config.playerPosition, -370);
+            drawPlayer();
+            ctx.restore();
+        }
+
+        // Движение влево
+        function moveLeft() {
+            config.playerPosition = Math.max(40, config.playerPosition - 70);
+            drawGame();
+        }
+
+        // Движение вправо
+        function moveRight() {
+            config.playerPosition = Math.min(860, config.playerPosition + 70);
+            drawGame();
+        }
+
+        // Попытка войти в дверь
+        function enterRoom() {
+            const targetRoom = schedule[config.currentLesson]?.room;
+            const currentDoor = doors.find(door => {
+                const doorCenter = door.x + door.width / 2;
+                return Math.abs(config.playerPosition - doorCenter) < 60;
+            });
+
+            if (currentDoor) {
+                if (currentDoor.number === targetRoom) {
+                    // Анимация входа в дверь
+                    startDoorAnimation();
+                } else {
+                    endGame(false, 🚫 Неверный кабинет! Нужен был ${targetRoom});
+                }
+            } else {
+                alert("📍 Подойдите ближе к двери!");
+            }
+        }
+
+        // Анимация входа
+        function startDoorAnimation() {
+            config.playerVisible = false;
+            doorAnimationProgress = 100;
+
+            const animation = setInterval(() => {
+                doorAnimationProgress -= 5;
+                drawGame();
+
+                if (doorAnimationProgress <= 0) {
+                    clearInterval(animation);
+                    setTimeout(() => {
+                        startLessonPhase();
+                    }, 500);
+                }
+            }, 30);
+        }
+
+        // Обновление счета
+        function updateScoreDisplay() {
+            document.getElementById('scoreValue').textContent = config.score;
+            document.getElementById('dayValue').textContent = config.day;
+        }
+
+        // Обновление прогресса
+        function updateProgress() {
+            const progress = (config.currentQuestion / config.totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('questionCounter').textContent =
+                Вопрос ${config.currentQuestion + 1} из ${config.totalQuestions};
+        }
+
+        // Запуск игры
+        function startGame() {
+            showScreen('gameScreen');
+            config.currentLesson = 0;
+            config.score = 0;
+            config.playerPosition = 450;
+            config.playerVisible = true;
+            config.currentQuestion = 0;
+            updateScoreDisplay();
+            generateDoors();
+            drawGame();
+            startNavigationPhase();
+        }
+
+        // Фаза навигации
+        function startNavigationPhase() {
+            config.currentPhase = 'navigation';
+            config.playerVisible = true;
+            doorAnimationProgress = 0;
+
+            document.getElementById('timer').textContent = '⏰ Перемена: Найдите кабинет';
+            document.getElementById('controls').style.display = 'flex';
+            document.getElementById('questionCounter').textContent = '';
+            document.getElementById('progressFill').style.width = '0%';
+
+            // Устанавливаем целевую дверь
+            const targetRoom = schedule[config.currentLesson]?.room;
+
+Миша, [28.11.2025 9:38]
+doors.forEach(door => {
+                door.isTarget = (door.number === targetRoom);
+                door.isOpen = false;
+            });
+
+            const content = document.getElementById('phaseContent');
+            content.innerHTML =
+                <div class="quiz-question">
+                    🎯 Найдите кабинет: <strong style="color: #9b59b6;">${targetRoom}</strong><br>
+                    <small>Используйте кнопки для перемещения по коридору</small>
+                </div>
+            ;
+
+            drawGame();
+        }
+
+        // Фаза урока
+        function startLessonPhase() {
+            config.currentPhase = 'lesson';
+            config.currentQuestion = 0;
+
+            const lesson = schedule[config.currentLesson];
+            document.getElementById('timer').textContent = ⏰ Урок: ${lesson.subject};
+            document.getElementById('controls').style.display = 'none';
+
+            updateProgress();
+            showNextQuestion();
+        }
+
+        // Показ следующего вопроса
+        function showNextQuestion() {
+            const lesson = schedule[config.currentLesson];
+            const quiz = quizQuestions[lesson.subject];
+
+            if (config.currentQuestion >= quiz.length) {
+                endLesson();
+                return;
+            }
+
+            const question = quiz[config.currentQuestion];
+            const content = document.getElementById('phaseContent');
+
+            let html = <div class="quiz-question">${question.question}</div>;
+            html += '<div class="quiz-answers">';
+
+            question.answers.forEach((answer, index) => {
+                html += <button onclick="answerQuestion(${index}, ${question.correct})">${answer}</button>;
+            });
+
+            html += '</div>';
+            content.innerHTML = html;
+
+            updateProgress();
+        }
+
+        // Обработка ответа
+        function answerQuestion(selected, correct) {
+            if (selected === correct) {
+                config.lessonGrade++;
+                config.score += 50;
+            }
+
+            config.currentQuestion++;
+            updateScoreDisplay();
+
+            if (config.currentQuestion < config.totalQuestions) {
+                showNextQuestion();
+            } else {
+                endLesson();
+            }
+        }
+
+        // Завершение урока
+        function endLesson() {
+            const totalQuestions = config.totalQuestions;
+            const correctAnswers = config.lessonGrade;
+
+            let grade;
+            if (correctAnswers === totalQuestions) {
+                grade = 5;
+                config.score += 200;
+            } else if (correctAnswers >= 2) {
+                grade = 4;
+                config.score += 100;
+            } else {
+                grade = 2;
+            }
+
+            const content = document.getElementById('phaseContent');
+            content.innerHTML =
+                <div class="quiz-question">
+                    ${grade === 5 ? '🎉 Отлично!' : grade === 4 ? '👍 Хорошо!' : '😐 Нужно повторить'}<br>
+                    Правильных ответов: ${correctAnswers}/${totalQuestions}<br>
+                    Оценка: <strong style="color: #9b59b6;">${grade}</strong>
+                    ${grade === 5 ? '+200 очков!' : grade === 4 ? '+100 очков' : ''}
+                </div>
+            ;
+
+            updateScoreDisplay();
+
+            setTimeout(() => {
+                config.currentLesson++;
+                config.lessonGrade = 0;
+
+                if (config.currentLesson < schedule.length) {
+                    startNavigationPhase();
+                } else {
+                    endGame(true, "🎊 Все уроки завершены!");
+                }
+            }, 3000);
+        }
+
+Миша, [28.11.2025 9:38]
+// Завершение игры
+        function endGame(success, message) {
+            if (success) {
+                config.day++;
+                config.score += 500;
+                alert(${message}\n⭐ +500 очков за день!);
+            }
+            showMenu();
+        }
+
+        // Показать рейтинг
+        function showRating() {
+            const players = [
+                { name: "Вы", score: config.score, day: config.day },
+                { name: "Анна", score: 4200, day: 5 },
+                { name: "Максим", score: 3800, day: 4 },
+                { name: "София", score: 3100, day: 3 }
+            ].sort((a, b) => b.score - a.score);
+
+            let html = '';
+            players.forEach((player, index) => {
+                const isCurrent = player.name === "Вы";
+                html +=
+                    <div style="margin: 12px; padding: 15px;
+                        background: ${isCurrent ? 'linear-gradient(135deg, #9b59b6, #8e44ad)' : '#ecf0f1'};
+                        color: ${isCurrent ? 'white' : '#2c3e50'};
+                        border-radius: 15px; font-size: 18px; font-weight: bold;">
+                        ${index + 1}. ${player.name} - ${player.score} ⭐ (День ${player.day})
+                    </div>
+                ;
+            });
+
+            document.getElementById('ratingList').innerHTML = html;
+            showScreen('ratingScreen');
+        }
+
+        // Утилиты для смены экранов
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showMenu() {
+            showScreen('menuScreen');
+        }
+
+        // Инициализация при загрузке
+        window.onload = initGame;
+    </script>
+</body>
+</html>
